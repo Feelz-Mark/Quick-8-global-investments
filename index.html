@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUICK 8 GLOBAL</title>
+<style>
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0a0e1a;color:#e5e7eb;padding:20px;}
+  header{background:#121826;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937;margin:-20px -20px 20px -20px;}
+  header h1{margin:0;font-size:20px;color:#3b82f6;}
+  nav a{color:#9ca3af;margin:0 12px;text-decoration:none;cursor:pointer;}
+  nav a:hover{color:#3b82f6;}
+.card{background:#121826;padding:20px;border-radius:16px;margin-bottom:20px;border:1px solid #1f2937;}
+.btn{background:#22c55e;color:white;padding:10px 16px;border:none;border-radius:10px;cursor:pointer;font-weight:600;width:100%;margin-top:10px;}
+.btn.red{background:#ef4444;}
+.btn.green{background:#25D366;}
+.btn.blue{background:#3b82f6;}
+.btn.sm{padding:6px 12px;font-size:13px;width:auto;}
+  input,select{width:100%;padding:10px;border-radius:10px;border:1px solid #1f2937;background:#0a0e1a;color:#e5e7eb;margin-top:6px;box-sizing:border-box;}
+  label{font-size:13px;color:#9ca3af;}
+.grid{display:grid;gap:16px;}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.hidden{display:none;}
+  #errorBox{background:#ef4444;color:white;padding:12px;border-radius:10px;margin-bottom:16px;display:none;}
+  #successBox{background:#22c55e;color:white;padding:12px;border-radius:10px;margin-bottom:16px;display:none;}
+  table{width:100%;border-collapse:collapse;}
+  th,td{padding:10px;text-align:left;border-bottom:1px solid #1f2937;font-size:14px;}
+.tabs{display:flex;gap:12px;margin-bottom:16px;border-bottom:1px solid #1f2937;overflow-x:auto;}
+.tabs button{background:none;border:none;color:#9ca3af;padding:10px 0;cursor:pointer;font-weight:600;white-space:nowrap;}
+.tabs button.active{color:#3b82f6;border-bottom:2px solid #3b82f6;}
+.status-pending{color:#f59e0b;}
+.status-approved{color:#22c55e;}
+.status-rejected{color:#ef4444;}
+.status-completed{color:#3b82f6;}
+.status-active{color:#3b82f6;}
+.status-claimed{color:#22c55e;}
+.plan-card{border:1px solid #334155;border-radius:12px;padding:16px;margin-bottom:12px;background:#1e293b;}
+.plan-header{display:flex;justify-content:space-between;align-items:center;}
+.plan-profit{color:#22c55e;font-weight:700;font-size:18px;}
+  h3{margin-top:0;}
+.payment-info{background:#1e293b;padding:12px;border-radius:10px;margin-bottom:12px;border:1px solid #334155;}
+.payment-info strong{color:#22c55e;}
+.floating-support{position:fixed;bottom:20px;right:20px;z-index:1000;}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:2000;align-items:center;justify-content:center;}
+.modal.show{display:flex;}
+.modal-content{background:#121826;padding:30px;border-radius:16px;border:1px solid #1f2937;width:90%;max-width:500px;max-height:80vh;overflow-y:auto;}
+.modal-close{float:right;cursor:pointer;font-size:24px;color:#9ca3af;}
+.referral-card{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:12px;border:1px solid #334155;}
+.leaderboard-item{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #1f2937;}
+.rank-badge{background:#3b82f6;color:white;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;}
+.promo-card{background:#1e293b;border:2px solid #22c55e;padding:16px;border-radius:12px;margin-bottom:12px;}
+.promo-discount{color:#22c55e;font-size:20px;font-weight:700;}
+.history-item{padding:12px;background:#1e293b;border-radius:10px;margin-bottom:8px;border-left:4px solid #3b82f6;}
+@media(max-width:768px){
+  .grid-4{grid-template-columns:repeat(2,1fr);}
+  .grid-3{grid-template-columns:1fr;}
+  nav a{margin:0 6px;font-size:12px;}
+}
+</style>
+</head>
+<body>
+
+<div id="errorBox"></div>
+<div id="successBox"></div>
+
+<header>
+  <h1>QUICK 8 GLOBAL</h1>
+  <nav>
+    <a onclick="show('auth')" id="nav-auth">Login/Signup</a>
+    <a onclick="show('dashboard')" class="hidden" id="nav-dashboard">Dashboard</a>
+    <a onclick="show('profile')" class="hidden" id="nav-profile">Profile</a>
+    <a onclick="show('referral')" class="hidden" id="nav-referral">Referral</a>
+    <a onclick="show('history')" class="hidden" id="nav-history">History</a>
+    <a onclick="show('admin')" class="hidden" id="nav-admin">Admin</a>
+    <a onclick="logout()" class="hidden" id="nav-logout">Logout</a>
+  </nav>
+</header>
+
+<!-- AUTH PAGE -->
+<div id="auth" class="card">
+  <h3>Login / Signup</h3>
+  <label>Name</label><input id="regName" placeholder="John Doe">
+  <label>Email</label><input id="regEmail" type="email" placeholder="email@example.com">
+  <label>Password</label><input id="regPass" type="password" placeholder="password">
+  <label>Confirm Password</label><input id="regPassConfirm" type="password" placeholder="confirm password">
+  <button class="btn" onclick="register()">Create Account / Login</button>
+  <p style="font-size:12px;color:#9ca3af;margin-top:10px;">Demo Admin: admin@quick8.com / password</p>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="dashboard" class="hidden">
+  <div class="grid grid-3">
+    <div class="card"><div>Balance</div><div id="bal">UGX 0</div></div>
+    <div class="card"><div>Bonus</div><div id="bonus">UGX 0</div></div>
+    <div class="card"><div>Withdrawable</div><div id="total">UGX 0</div></div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Deposit</h3>
+      <div class="payment-info">
+        <p><strong>Send payment to:</strong></p>
+        <p>Number: <strong>+256793684488</strong></p>
+        <p>Name: <strong>KASIFA MALIKA</strong></p>
+      </div>
+      <label>Amount</label><input id="depAmt" type="number" min="20000" placeholder="Min 20000">
+      <label>Your Phone Number</label><input id="depRef" type="tel" placeholder="+2567xxxxxxxx">
+      <label>Promo Code (Optional)</label><input id="depPromo" placeholder="Enter code if you have one">
+      <button class="btn" onclick="deposit()">Submit Deposit</button>
+    </div>
+
+    <div class="card">
+      <h3>Withdraw</h3>
+      <label>Amount</label><input id="witAmt" type="number" min="20000" placeholder="Min 20000">
+      <label>Mobile Money Number</label><input id="witNum" type="tel" placeholder="+2567xxxxxxxx">
+      <button class="btn red" onclick="withdraw()">Request Withdrawal</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Investment Plans</h3>
+    <div id="investmentPlans"></div>
+  </div>
+
+  <div class="card">
+    <h3>My Active Investments</h3>
+    <div id="activeInvestments"></div>
+  </div>
+
+  <div class="card">
+    <h3>Available Promo Codes</h3>
+    <div id="promoCodes"></div>
+  </div>
+
+  <div class="card">
+    <h3>Need Help?</h3>
+    <button class="btn green" onclick="contactSupport()">Contact Support on WhatsApp</button>
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div id="profile" class="hidden">
+  <div class="card">
+    <h3>My Profile</h3>
+    <label>Name</label><input id="profName" placeholder="John Doe">
+    <label>Email</label><input id="profEmail" type="email" placeholder="email@example.com" readonly style="background:#0a0e1a;cursor:not-allowed;">
+    <label>Phone Number</label><input id="profPhone" placeholder="+256xxxxxxxxx">
+    <label>Date Joined</label><input id="profJoined" readonly style="background:#0a0e1a;cursor:not-allowed;">
+    <button class="btn" onclick="updateProfile()">Save Changes</button>
+  </div>
+
+  <div class="card">
+    <h3>Change Password</h3>
+    <label>Current Password</label><input id="oldPass" type="password" placeholder="Enter current password">
+    <label>New Password</label><input id="newPass" type="password" placeholder="Enter new password">
+    <label>Confirm New Password</label><input id="confirmNewPass" type="password" placeholder="Confirm new password">
+    <button class="btn" onclick="changePassword()">Update Password</button>
+  </div>
+
+  <div class="card">
+    <h3>Account Statistics</h3>
+    <div class="grid grid-2">
+      <div style="padding:12px;background:#1e293b;border-radius:10px;">
+        <div style="color:#9ca3af;font-size:12px;">Total Invested</div>
+        <div style="font-size:20px;font-weight:700;color:#3b82f6;" id="statTotalInvested">UGX 0</div>
+      </div>
+      <div style="padding:12px;background:#1e293b;border-radius:10px;">
+        <div style="color:#9ca3af;font-size:12px;">Total Earnings</div>
+        <div style="font-size:20px;font-weight:700;color:#22c55e;" id="statTotalEarnings">UGX 0</div>
+      </div>
+      <div style="padding:12px;background:#1e293b;border-radius:10px;">
+        <div style="color:#9ca3af;font-size:12px;">Total Withdrawn</div>
+        <div style="font-size:20px;font-weight:700;color:#f59e0b;" id="statTotalWithdrawn">UGX 0</div>
+      </div>
+      <div style="padding:12px;background:#1e293b;border-radius:10px;">
+        <div style="color:#9ca3af;font-size:12px;">Referrals</div>
+        <div style="font-size:20px;font-weight:700;color:#ec4899;" id="statReferrals">0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REFERRAL PAGE -->
+<div id="referral" class="hidden">
+  <div class="card">
+    <h3>Referral Program</h3>
+    <p style="color:#9ca3af;font-size:14px;">Earn 10% commission on every friend's investment!</p>
+    
+    <div class="referral-card">
+      <strong>Your Referral Link:</strong>
+      <div style="background:#0a0e1a;padding:12px;border-radius:10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+        <input id="refLink" readonly style="background:none;border:none;color:#3b82f6;width:80%;">
+        <button class="btn sm" onclick="copyReferralLink()">Copy</button>
+      </div>
+    </div>
+
+    <div class="referral-card">
+      <strong>Your Referral Code:</strong>
+      <div style="margin-top:8px;">
+        <span style="background:#0a0e1a;padding:12px;border-radius:10px;font-size:18px;color:#22c55e;font-weight:700;" id="refCode"></span>
+      </div>
+      <p style="color:#9ca3af;font-size:12px;margin-top:8px;">Share this code with friends to get 10% commission!</p>
+    </div>
+
+    <div style="background:#1e293b;padding:16px;border-radius:12px;margin-top:16px;border:1px solid #334155;">
+      <strong>Referral Earnings:</strong>
+      <div style="font-size:24px;color:#22c55e;font-weight:700;margin-top:8px;" id="refEarnings">UGX 0</div>
+      <button class="btn" style="margin-top:16px;" onclick="claimReferralBonus()">Claim Bonus</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>My Referrals</h3>
+    <div id="myReferrals"></div>
+  </div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div id="history" class="hidden">
+  <div class="tabs">
+    <button class="active" onclick="showHistoryTab('investments', this)">Investments</button>
+    <button onclick="showHistoryTab('deposits', this)">Deposits</button>
+    <button onclick="showHistoryTab('withdrawals', this)">Withdrawals</button>
+    <button onclick="showHistoryTab('referrals', this)">Referral Income</button>
+  </div>
+
+  <div id="history-investments" class="card">
+    <h3>Investment History</h3>
+    <div id="investmentHistory"></div>
+  </div>
+
+  <div id="history-deposits" class="card hidden">
+    <h3>Deposit History</h3>
+    <div id="depositHistory"></div>
+  </div>
+
+  <div id="history-withdrawals" class="card hidden">
+    <h3>Withdrawal History</h3>
+    <div id="withdrawalHistory"></div>
+  </div>
+
+  <div id="history-referrals" class="card hidden">
+    <h3>Referral Income History</h3>
+    <div id="referralHistory"></div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<section id="admin" class="hidden">
+  <div class="grid grid-4" style="margin-bottom:20px;">
+    <div class="card">
+      <div style="font-size:24px;font-weight:700;color:#3b82f6;" id="statUsers">0</div>
+      <div style="font-size:12px;color:#9ca3af;">Total Users</div>
+    </div>
+    <div class="card">
+      <div style="font-size:24px;font-weight:700;color:#3b82f6;" id="statDeposits">UGX 0</div>
+      <div style="font-size:12px;color:#9ca3af;">Total Deposits</div>
+    </div>
+    <div class="card">
+      <div style="font-size:24px;font-weight:700;color:#3b82f6;" id="statPayouts">UGX 0</div>
+      <div style="font-size:12px;color:#9ca3af;">Total Payouts</div>
+    </div>
+    <div class="card">
+      <div style="font-size:24px;font-weight:700;color:#3b82f6;" id="statPending">0</div>
+      <div style="font-size:12px;color:#9ca3af;">Pending Requests</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="active" onclick="showAdminTab('deposits', this)">Deposits</button>
+    <button onclick="showAdminTab('withdrawals', this)">Withdrawals</button>
+    <button onclick="showAdminTab('investments', this)">Investments</button>
+    <button onclick="showAdminTab('promos', this)">Promo Codes</button>
+  </div>
+
+  <div id="admin-deposits" class="admin-tab">
+    <div class="card">
+      <h3>All Deposits</h3>
+      <div id="adminDeposits"></div>
+    </div>
+  </div>
+
+  <div id="admin-withdrawals" class="admin-tab hidden">
+    <div class="card">
+      <h3>All Withdrawals</h3>
+      <div id="adminWithdrawals"></div>
+    </div>
+  </div>
+
+  <div id="admin-investments" class="admin-tab hidden">
+    <div class="card">
+      <h3>All Investments</h3>
+      <div id="adminInvestments"></div>
+    </div>
+  </div>
+
+  <div id="admin-promos" class="admin-tab hidden">
+    <div class="card">
+      <h3>Promo Codes Management</h3>
+      <div style="margin-bottom:20px;background:#1e293b;padding:16px;border-radius:12px;">
+        <h4 style="margin-top:0;">Create New Promo Code</h4>
+        <label>Code Name</label><input id="adminPromoCode" placeholder="SUMMER20">
+        <label>Discount (%)</label><input id="adminPromoDiscount" type="number" min="1" max="100" placeholder="20">
+        <label>Max Uses</label><input id="adminPromoMaxUses" type="number" min="1" placeholder="100">
+        <label>Description</label><input id="adminPromoDesc" placeholder="Summer 20% discount">
+        <button class="btn" onclick="createPromoCode()">Create Promo</button>
+      </div>
+      <div id="adminPromosList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODALS -->
+<div id="notificationModal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal('notificationModal')">&times;</span>
+    <h3>Notifications</h3>
+    <div id="notificationsList"></div>
+  </div>
+</div>
+
+<!-- Floating Support Button -->
+<div class="floating-support">
+  <button class="btn green" onclick="contactSupport()">💬 Support</button>
+</div>
+
+<script>
+window.onerror = function(msg, line){
+  showError('Error: '+msg+' Line: '+line);
+  return true;
+}
+
+let STATE = {
+  users:{}, 
+  investments:[], 
+  deposits:[], 
+  withdrawals:[], 
+  promoCodes:[],
+  notifications:[],
+  referrals:[],
+  referralIncome:[],
+  currentUser:null
+};
+
+const ADMIN_EMAIL = "admin@quick8.com";
+const SUPPORT_NUMBER = "256793684488";
+const MIN_WITHDRAW = 20000;
+const REFERRAL_COMMISSION = 0.10;
+
+const INVESTMENT_PLANS = [
+  {id:1, name:"Starter Plan", minAmount:20000, duration:24, profitRate:0.10, profitDesc:"10% in 24hrs"},
+  {id:2, name:"Basic Plan", minAmount:50000, duration:48, profitRate:0.20, profitDesc:"20% in 48hrs"},
+  {id:3, name:"Standard Plan", minAmount:100000, duration:72, profitRate:0.35, profitDesc:"35% in 72hrs"},
+  {id:4, name:"Premium Plan", minAmount:200000, duration:120, profitRate:0.50, profitDesc:"50% in 5 days"},
+  {id:5, name:"VIP Plan", minAmount:500000, duration:168, profitRate:0.80, profitDesc:"80% in 7 days"}
+];
+
+// Load from localStorage
+try{
+  STATE.users = JSON.parse(localStorage.getItem('q8_users')||'{}');
+  STATE.investments = JSON.parse(localStorage.getItem('q8_investments')||'[]');
+  STATE.deposits = JSON.parse(localStorage.getItem('q8_deposits')||'[]');
+  STATE.withdrawals = JSON.parse(localStorage.getItem('q8_withdrawals')||'[]');
+  STATE.promoCodes = JSON.parse(localStorage.getItem('q8_promoCodes')||'[]');
+  STATE.notifications = JSON.parse(localStorage.getItem('q8_notifications')||'[]');
+  STATE.referrals = JSON.parse(localStorage.getItem('q8_referrals')||'[]');
+  STATE.referralIncome = JSON.parse(localStorage.getItem('q8_referralIncome')||'[]');
+  STATE.currentUser = localStorage.getItem('q8_current');
+}catch(e){
+  showError('Load error: '+e.message);
+}
+
+// Initialize default promos if empty
+if(STATE.promoCodes.length === 0){
+  STATE.promoCodes = [
+    {code:'WELCOME10',discount:10,maxUses:1000,usedCount:0,description:'Welcome 10% bonus'},
+    {code:'REFER20',discount:20,maxUses:500,usedCount:0,description:'Referral 20% bonus'}
+  ];
+}
+
+function save(){
+  localStorage.setItem('q8_users',JSON.stringify(STATE.users));
+  localStorage.setItem('q8_investments',JSON.stringify(STATE.investments));
+  localStorage.setItem('q8_deposits',JSON.stringify(STATE.deposits));
+  localStorage.setItem('q8_withdrawals',JSON.stringify(STATE.withdrawals));
+  localStorage.setItem('q8_promoCodes',JSON.stringify(STATE.promoCodes));
+  localStorage.setItem('q8_notifications',JSON.stringify(STATE.notifications));
+  localStorage.setItem('q8_referrals',JSON.stringify(STATE.referrals));
+  localStorage.setItem('q8_referralIncome',JSON.stringify(STATE.referralIncome));
+  localStorage.setItem('q8_current',STATE.currentUser);
+}
+
+function show(page){
+  document.querySelectorAll('[id^="auth"],[id^="dashboard"],[id^="profile"],[id^="referral"],[id^="history"],[id^="admin"]').forEach(p=>{
+    if(p.id===page || (p.id.startsWith(page+'-') && !p.classList.contains('admin-tab'))){return;}
+    p.classList.add('hidden');
+  });
+  document.getElementById(page).classList.remove('hidden');
+  
+  if(page==='profile') loadProfile();
+  if(page==='referral') loadReferral();
+  if(page==='history') loadHistory();
+  if(page==='admin') renderAdmin();
+}
+
+function showAdminTab(tab, btn){
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.add('hidden'));
+  document.getElementById('admin-'+tab).classList.remove('hidden');
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function showHistoryTab(tab, btn){
+  document.querySelectorAll('[id^="history-"]').forEach(t=>t.classList.add('hidden'));
+  document.getElementById('history-'+tab).classList.remove('hidden');
+  document.querySelectorAll('#history .tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function showError(msg){
+  document.getElementById('errorBox').innerText = msg;
+  document.getElementById('errorBox').style.display = 'block';
+  setTimeout(()=>{ document.getElementById('errorBox').style.display = 'none'; }, 3000);
+}
+
+function showSuccess(msg){
+  document.getElementById('successBox').innerText = msg;
+  document.getElementById('successBox').style.display = 'block';
+  setTimeout(()=>{ document.getElementById('successBox').style.display = 'none'; }, 3000);
+}
+
+function addNotification(message, type='info'){
+  STATE.notifications.push({message, type, time:new Date().toLocaleString()});
+  save();
+}
+
+function updateNav(){
+  if(STATE.currentUser){
+    document.getElementById('nav-dashboard').classList.remove('hidden');
+    document.getElementById('nav-profile').classList.remove('hidden');
+    document.getElementById('nav-referral').classList.remove('hidden');
+    document.getElementById('nav-history').classList.remove('hidden');
+    document.getElementById('nav-logout').classList.remove('hidden');
+    document.getElementById('nav-auth').classList.add('hidden');
+
+    if(STATE.currentUser === ADMIN_EMAIL){
+      document.getElementById('nav-admin').classList.remove('hidden');
+    }
+
+    show('dashboard');
+    renderDashboard();
+  }
+}
+
+function contactSupport(){
+  const message = encodeURIComponent("Hello, I need help with QUICK 8 GLOBAL.");
+  window.open(`https://wa.me/${SUPPORT_NUMBER}?text=${message}`, '_blank');
+}
+
+function register(){
+  const name=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const pass=document.getElementById('regPass').value.trim();
+  const passConfirm=document.getElementById('regPassConfirm').value.trim();
+
+  if(!name||!email||!pass||!passConfirm){
+    showError('Fill all fields');
+    return;
+  }
+
+  if(pass !== passConfirm){
+    showError('Passwords do not match');
+    return;
+  }
+
+  if(pass.length < 6){
+    showError('Password must be at least 6 characters');
+    return;
+  }
+
+  if(!STATE.users[email]){
+    const refCode = 'REF'+Math.random().toString(36).substr(2,9).toUpperCase();
+    STATE.users[email]={
+      name,
+      email,
+      pass,
+      balance:0,
+      bonus:0,
+      phone:'',
+      joinDate:new Date().toLocaleDateString(),
+      referralCode:refCode,
+      referralEarnings:0,
+      referredBy:null,
+      totalInvested:0,
+      totalEarnings:0,
+      totalWithdrawn:0
+    };
+    addNotification('Welcome '+name+'! Account created successfully', 'success');
+  }else{
+    if(STATE.users[email].pass !== pass){
+      showError('Wrong password');
+      return;
+    }
+  }
+
+  STATE.currentUser=email;
+  save();
+  updateNav();
+}
+
+function logout(){
+  STATE.currentUser=null;
+  save();
+  document.getElementById('nav-dashboard').classList.add('hidden');
+  document.getElementById('nav-profile').classList.add('hidden');
+  document.getElementById('nav-referral').classList.add('hidden');
+  document.getElementById('nav-history').classList.add('hidden');
+  document.getElementById('nav-logout').classList.add('hidden');
+  document.getElementById('nav-admin').classList.add('hidden');
+  document.getElementById('nav-auth').classList.remove('hidden');
+  show('auth');
+}
+
+function renderDashboard(){
+  const u=STATE.users[STATE.currentUser];
+  const withdrawable = (u.balance||0) + (u.bonus||0);
+
+  document.getElementById('bal').innerText='UGX '+ (u.balance||0).toLocaleString();
+  document.getElementById('bonus').innerText='UGX '+ (u.bonus||0).toLocaleString();
+  document.getElementById('total').innerText='UGX '+ withdrawable.toLocaleString();
+
+  renderInvestmentPlans();
+  renderActiveInvestments();
+  renderPromoCodes();
+}
+
+function renderInvestmentPlans(){
+  let html = '';
+  INVESTMENT_PLANS.forEach(plan=>{
+    const profit = Math.floor(plan.minAmount * plan.profitRate);
+    const totalReturn = plan.minAmount + profit;
+    html += `
+      <div class="plan-card">
+        <div class="plan-header">
+          <div>
+            <h4 style="margin:0;">${plan.name}</h4>
+            <p style="margin:5px 0;color:#9ca3af;font-size:13px;">Min Investment: UGX ${plan.minAmount.toLocaleString()}</p>
+          </div>
+          <div class="plan-profit">${plan.profitDesc}</div>
+        </div>
+        <p style="font-size:13px;color:#9ca3af;">Invest UGX ${plan.minAmount.toLocaleString()} → Get UGX ${totalReturn.toLocaleString()}</p>
+        <button class="btn" onclick="invest(${plan.id})">Invest Now</button>
+      </div>
+    `;
+  });
+  document.getElementById('investmentPlans').innerHTML = html;
+}
+
+function renderActiveInvestments(){
+  const userInvestments = STATE.investments.filter(i=>i.email===STATE.currentUser && i.status==='active');
+  let html = '';
+
+  if(userInvestments.length===0){
+    html = '<p style="color:#9ca3af;font-size:13px;">No active investments</p>';
+  }else{
+    userInvestments.forEach(inv=>{
+      const timeLeft = Math.max(0, inv.endTime - Date.now());
+      const hoursLeft = Math.floor(timeLeft/3600000);
+      const minutesLeft = Math.floor((timeLeft%3600000)/60000);
+      html += `<div style="padding:12px;border-bottom:1px solid #1f2937;">
+        <strong>${inv.planName}</strong> - UGX ${inv.amount.toLocaleString()}
+        <br><span style="font-size:13px;color:#9ca3af;">Profit: UGX ${inv.profit.toLocaleString()} | Time Left: ${hoursLeft}h ${minutesLeft}m</span>
+      </div>`;
+    });
+  }
+  document.getElementById('activeInvestments').innerHTML = html;
+}
+
+function renderPromoCodes(){
+  let html = '';
+  STATE.promoCodes.forEach(promo=>{
+    if(promo.usedCount < promo.maxUses){
+      html += `
+        <div class="promo-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong style="font-size:16px;">${promo.code}</strong>
+              <p style="margin:5px 0;color:#9ca3af;font-size:12px;">${promo.description}</p>
+            </div>
+            <div class="promo-discount">+${promo.discount}%</div>
+          </div>
+        </div>
+      `;
+    }
+  });
+  if(html === '') html = '<p style="color:#9ca3af;font-size:13px;">No available promo codes</p>';
+  document.getElementById('promoCodes').innerHTML = html;
+}
+
+function deposit(){
+  const amt=parseFloat(document.getElementById('depAmt').value);
+  const ref=document.getElementById('depRef').value.trim();
+  const promoCode=document.getElementById('depPromo').value.trim().toUpperCase();
+
+  if(!amt||amt<20000){
+    showError('Min deposit is 20000');
+    return;
+  }
+  if(!ref){
+    showError('Enter your phone number');
+    return;
+  }
+
+  let bonus = 0;
+  if(promoCode){
+    const promo = STATE.promoCodes.find(p=>p.code===promoCode && p.usedCount < p.maxUses);
+    if(promo){
+      bonus = Math.floor(amt * (promo.discount/100));
+      promo.usedCount++;
+      addNotification('Promo code '+promoCode+' applied! +UGX '+bonus, 'success');
+    }else{
+      showError('Invalid or expired promo code');
+      return;
+    }
+  }
+
+  STATE.deposits.push({email:STATE.currentUser,amt,ref,status:'pending',date:new Date().toLocaleString()});
+  STATE.users[STATE.currentUser].balance += amt;
+  STATE.users[STATE.currentUser].bonus += bonus;
+  save();
+  renderDashboard();
+  showSuccess('Deposit submitted. Bonus: UGX '+bonus);
+  document.getElementById('depAmt').value='';
+  document.getElementById('depRef').value='';
+  document.getElementById('depPromo').value='';
+}
+
+function withdraw(){
+  const amt=parseFloat(document.getElementById('witAmt').value);
+  const num=document.getElementById('witNum').value.trim();
+  if(!amt||amt<MIN_WITHDRAW){
+    showError('Min withdrawal is '+MIN_WITHDRAW);
+    return;
+  }
+  if(!num){
+    showError('Enter mobile money number');
+    return;
+  }
+
+  const u = STATE.users[STATE.currentUser];
+  const withdrawable = (u.balance||0) + (u.bonus||0);
+
+  if(amt > withdrawable){
+    showError('Insufficient withdrawable balance');
+    return;
+  }
+
+  let remaining = amt;
+  if(u.bonus >= remaining){
+    u.bonus -= remaining;
+    remaining = 0;
+  }else{
+    remaining -= u.bonus;
+    u.bonus = 0;
+    u.balance -= remaining;
+  }
+
+  u.totalWithdrawn = (u.totalWithdrawn||0) + amt;
+  STATE.withdrawals.push({email:STATE.currentUser,amt,num,status:'pending',date:new Date().toLocaleString()});
+  save();
+  renderDashboard();
+  showSuccess('Withdrawal requested.');
+  document.getElementById('witAmt').value='';
+  document.getElementById('witNum').value='';
+}
+
+function invest(planId){
+  const plan = INVESTMENT_PLANS.find(p=>p.id===planId);
+  const u = STATE.users[STATE.currentUser];
+  const withdrawable = (u.balance||0) + (u.bonus||0);
+
+  if(withdrawable < plan.minAmount){
+    showError('Insufficient balance. You need UGX '+plan.minAmount.toLocaleString());
+    return;
+  }
+
+  let remaining = plan.minAmount;
+  if(u.bonus >= remaining){
+    u.bonus -= remaining;
+    remaining = 0;
+  }else{
+    remaining -= u.bonus;
+    u.bonus = 0;
+    u.balance -= remaining;
+  }
+
+  const profit = Math.floor(plan.minAmount * plan.profitRate);
+  const endTime = Date.now() + (plan.duration * 3600000);
+
+  STATE.investments.push({
+    email:STATE.currentUser,
+    planName:plan.name,
+    amount:plan.minAmount,
+    profit:profit,
+    endTime:endTime,
+    status:'active',
+    startDate:new Date().toLocaleString()
+  });
+
+  u.totalInvested = (u.totalInvested||0) + plan.minAmount;
+  u.totalEarnings = (u.totalEarnings||0) + profit;
+
+  save();
+  renderDashboard();
+  showSuccess(`Invested UGX ${plan.minAmount.toLocaleString()}! Profit: UGX ${profit.toLocaleString()}`);
+}
+
+function loadProfile(){
+  const u = STATE.users[STATE.currentUser];
+  document.getElementById('profName').value = u.name;
+  document.getElementById('profEmail').value = u.email;
+  document.getElementById('profPhone').value = u.phone||'';
+  document.getElementById('profJoined').value = u.joinDate;
+
+  const totalInvested = STATE.investments.filter(i=>i.email===STATE.currentUser).reduce((sum,i)=>sum+i.amount,0);
+  const totalEarnings = STATE.investments.filter(i=>i.email===STATE.currentUser).reduce((sum,i)=>sum+i.profit,0);
+  const totalWithdrawn = STATE.withdrawals.filter(w=>w.email===STATE.currentUser && w.status==='completed').reduce((sum,w)=>sum+w.amt,0);
+  const referralCount = STATE.referrals.filter(r=>r.referrerId===STATE.currentUser).length;
+
+  document.getElementById('statTotalInvested').innerText = 'UGX '+totalInvested.toLocaleString();
+  document.getElementById('statTotalEarnings').innerText = 'UGX '+totalEarnings.toLocaleString();
+  document.getElementById('statTotalWithdrawn').innerText = 'UGX '+totalWithdrawn.toLocaleString();
+  document.getElementById('statReferrals').innerText = referralCount;
+}
+
+function updateProfile(){
+  const u = STATE.users[STATE.currentUser];
+  const name = document.getElementById('profName').value.trim();
+  const phone = document.getElementById('profPhone').value.trim();
+
+  if(!name){
+    showError('Name cannot be empty');
+    return;
+  }
+
+  u.name = name;
+  u.phone = phone;
+  save();
+  loadProfile();
+  showSuccess('Profile updated successfully!');
+}
+
+function changePassword(){
+  const u = STATE.users[STATE.currentUser];
+  const oldPass = document.getElementById('oldPass').value;
+  const newPass = document.getElementById('newPass').value;
+  const confirmNewPass = document.getElementById('confirmNewPass').value;
+
+  if(!oldPass || !newPass || !confirmNewPass){
+    showError('Fill all fields');
+    return;
+  }
+
+  if(oldPass !== u.pass){
+    showError('Current password is incorrect');
+    return;
+  }
+
+  if(newPass !== confirmNewPass){
+    showError('New passwords do not match');
+    return;
+  }
+
+  if(newPass.length < 6){
+    showError('Password must be at least 6 characters');
+    return;
+  }
+
+  u.pass = newPass;
+  save();
+  showSuccess('Password changed successfully!');
+  document.getElementById('oldPass').value='';
+  document.getElementById('newPass').value='';
+  document.getElementById('confirmNewPass').value='';
+}
+
+function loadReferral(){
+  const u = STATE.users[STATE.currentUser];
+  const refLink = window.location.href.split('?')[0]+'?ref='+u.referralCode;
+  document.getElementById('refLink').value = refLink;
+  document.getElementById('refCode').innerText = u.referralCode;
+  document.getElementById('refEarnings').innerText = 'UGX '+((u.referralEarnings||0)).toLocaleString();
+
+  let html = '';
+  const myReferrals = STATE.referrals.filter(r=>r.referrerId===STATE.currentUser);
+  if(myReferrals.length === 0){
+    html = '<p style="color:#9ca3af;font-size:13px;">No referrals yet. Share your code to start earning!</p>';
+  }else{
+    myReferrals.forEach(ref=>{
+      html += `
+        <div class="referral-card">
+          <strong>${STATE.users[ref.referredId].name}</strong>
+          <p style="margin:5px 0;color:#9ca3af;font-size:12px;">Email: ${ref.referredId}</p>
+          <p style="margin:5px 0;color:#22c55e;font-weight:700;">Earnings: UGX ${(ref.earnings||0).toLocaleString()}</p>
+        </div>
+      `;
+    });
+  }
+  document.getElementById('myReferrals').innerHTML = html;
+}
+
+function copyReferralLink(){
+  const link = document.getElementById('refLink').value;
+  navigator.clipboard.writeText(link);
+  showSuccess('Referral link copied!');
+}
+
+function claimReferralBonus(){
+  const u = STATE.users[STATE.currentUser];
+  const earnings = u.referralEarnings||0;
+
+  if(earnings <= 0){
+    showError('No earnings to claim');
+    return;
+  }
+
+  u.bonus += earnings;
+  u.referralEarnings = 0;
+  save();
+  loadReferral();
+  renderDashboard();
+  showSuccess('Referral bonus claimed! Added to your account.');
+}
+
+function loadHistory(){
+  // Investment History
+  let html = '';
+  const userInvestments = STATE.investments.filter(i=>i.email===STATE.currentUser);
+  if(userInvestments.length===0){
+    html = '<p style="color:#9ca3af;font-size:13px;">No investments yet</p>';
+  }else{
+    userInvestments.forEach(inv=>{
+      html += `
+        <div class="history-item">
+          <strong>${inv.planName}</strong> - UGX ${inv.amount.toLocaleString()}
+          <br><span style="font-size:12px;color:#9ca3af;">${inv.startDate}</span>
+          <br><span class="status-${inv.status}">${inv.status.charAt(0).toUpperCase() + inv.status.slice(1)}</span>
+          ${inv.status==='completed'?'<br><span style="color:#22c55e;">✓ Profit: UGX '+inv.profit.toLocaleString()+'</span>':''}
+        </div>
+      `;
+    });
+  }
+  document.getElementById('investmentHistory').innerHTML = html;
+
+  // Deposit History
+  html = '';
+  const userDeposits = STATE.deposits.filter(d=>d.email===STATE.currentUser);
+  if(userDeposits.length===0){
+    html = '<p style="color:#9ca3af;font-size:13px;">No deposits yet</p>';
+  }else{
+    userDeposits.forEach(dep=>{
+      html += `
+        <div class="history-item">
+          <strong>Deposit: UGX ${dep.amt.toLocaleString()}</strong>
+          <br><span style="font-size:12px;color:#9ca3af;">${dep.date}</span>
+          <br><span class="status-${dep.status}">${dep.status.charAt(0).toUpperCase() + dep.status.slice(1)}</span>
+        </div>
+      `;
+    });
+  }
+  document.getElementById('depositHistory').innerHTML = html;
+
+  // Withdrawal History
+  html = '';
+  const userWithdrawals = STATE.withdrawals.filter(w=>w.email===STATE.currentUser);
+  if(userWithdrawals.length===0){
+    html = '<p style="color:#9ca3af;font-size:13px;">No withdrawals yet</p>';
+  }else{
+    userWithdrawals.forEach(wit=>{
+      html += `
+        <div class="history-item">
+          <strong>Withdrawal: UGX ${wit.amt.toLocaleString()}</strong>
+          <br><span style="font-size:12px;color:#9ca3af;">${wit.date}</span>
+          <br><span class="status-${wit.status}">${wit.status.charAt(0).toUpperCase() + wit.status.slice(1)}</span>
+        </div>
+      `;
+    });
+  }
+  document.getElementById('withdrawalHistory').innerHTML = html;
+
+  // Referral Income History
+  html = '';
+  const userReferralIncome = STATE.referralIncome.filter(r=>r.referrerId===STATE.currentUser);
+  if(userReferralIncome.length===0){
+    html = '<p style="color:#9ca3af;font-size:13px;">No referral income yet</p>';
+  }else{
+    userReferralIncome.forEach(income=>{
+      html += `
+        <div class="history-item">
+          <strong>Commission from ${STATE.users[income.referredId].name}</strong>
+          <br>Amount: UGX ${income.amount.toLocaleString()}
+          <br><span style="font-size:12px;color:#9ca3af;">${income.date}</span>
+          <br><span class="status-claimed">✓ Claimed</span>
+        </div>
+      `;
+    });
+  }
+  document.getElementById('referralHistory').innerHTML = html;
+}
+
+function checkPayouts(){
+  const now = Date.now();
+  STATE.investments.forEach(inv=>{
+    if(inv.status==='active' && inv.endTime <= now){
+      inv.status='completed';
+      STATE.users[inv.email].balance += inv.amount + inv.profit;
+    }
+  });
+  save();
+}
+
+function getStatusClass(status){
+  return 'status-'+status.toLowerCase();
+}
+
+function createPromoCode(){
+  const code = document.getElementById('adminPromoCode').value.trim().toUpperCase();
+  const discount = parseFloat(document.getElementById('adminPromoDiscount').value);
+  const maxUses = parseFloat(document.getElementById('adminPromoMaxUses').value);
+  const desc = document.getElementById('adminPromoDesc').value.trim();
+
+  if(!code||!discount||!maxUses||!desc){
+    showError('Fill all fields');
+    return;
+  }
+
+  if(STATE.promoCodes.find(p=>p.code===code)){
+    showError('Code already exists');
+    return;
+  }
+
+  STATE.promoCodes.push({code,discount,maxUses,usedCount:0,description:desc});
+  save();
+  renderAdmin();
+  showSuccess('Promo code created!');
+  document.getElementById('adminPromoCode').value='';
+  document.getElementById('adminPromoDiscount').value='';
+  document.getElementById('adminPromoMaxUses').value='';
+  document.getElementById('adminPromoDesc').value='';
+}
+
+function renderAdmin(){
+  checkPayouts();
+
+  const users = Object.keys(STATE.users).length;
+  const totalDeposits = STATE.deposits.filter(d=>d.status==='approved'||d.status==='completed').reduce((sum,d)=>sum+d.amt,0);
+  const totalPayouts = STATE.withdrawals.filter(w=>w.status==='approved'||w.status==='completed').reduce((sum,w)=>sum+w.amt,0);
+  const pendingWithdrawals = STATE.withdrawals.filter(w=>w.status==='pending').length;
+  const pendingDeposits = STATE.deposits.filter(d=>d.status==='pending').length;
+
+  document.getElementById('statUsers').innerText=users;
+  document.getElementById('statDeposits').innerText='UGX '+totalDeposits.toLocaleString();
+  document.getElementById('statPayouts').innerText='UGX '+totalPayouts.toLocaleString();
+  document.getElementById('statPending').innerText=pendingWithdrawals+pendingDeposits;
+
+  // Deposits table
+  let dhtml='<table><tr><th>User</th><th>Amount</th><th>Phone</th><th>Status</th><th>Action</th></tr>';
+  STATE.deposits.forEach((d,i)=>{
+    dhtml+=`<tr><td>${d.email}</td><td>UGX ${d.amt}</td><td>${d.ref}</td>
+    <td class="${getStatusClass(d.status)}">${d.status}</td>
+    <td>
+      <select onchange="updateDepositStatus(${i},this.value)">
+        <option value="">Change</option>
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+        <option value="completed">Completed</option>
+      </select>
+    </td></tr>`;
+  });
+  if(STATE.deposits.length===0) dhtml+='<tr><td colspan="5">No deposits yet</td></tr>';
+  dhtml+='</table>';
+  document.getElementById('adminDeposits').innerHTML=dhtml;
+
+  // Withdrawals table
+  let whtml='<table><tr><th>User</th><th>Amount</th><th>Number</th><th>Status</th><th>Action</th></tr>';
+  STATE.withdrawals.forEach((w,i)=>{
+    whtml+=`<tr><td>${w.email}</td><td>UGX ${w.amt}</td><td>${w.num}</td>
+    <td class="${getStatusClass(w.status)}">${w.status}</td>
+    <td>
+      <select onchange="updateWithdrawalStatus(${i},this.value)">
+        <option value="">Change</option>
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+        <option value="completed">Completed</option>
+      </select>
+    </td></tr>`;
+  });
+  if(STATE.withdrawals.length===0) whtml+='<tr><td colspan="5">No withdrawals yet</td></tr>';
+  whtml+='</table>';
+  document.getElementById('adminWithdrawals').innerHTML=whtml;
+
+  // Investments table
+  let ihtml='<table><tr><th>User</th><th>Plan</th><th>Amount</th><th>Profit</th><th>Status</th></tr>';
+  STATE.investments.forEach(inv=>{
+    ihtml+=`<tr><td>${inv.email}</td><td>${inv.planName}</td><td>UGX ${inv.amount}</td>
+    <td>UGX ${inv.profit}</td>
+    <td class="${getStatusClass(inv.status)}">${inv.status}</td></tr>`;
+  });
+  if(STATE.investments.length===0) ihtml+='<tr><td colspan="5">No investments yet</td></tr>';
+  ihtml+='</table>';
+  document.getElementById('adminInvestments').innerHTML=ihtml;
+
+  // Promos
+  let phtml = '';
+  STATE.promoCodes.forEach((promo,i)=>{
+    phtml += `
+      <div class="promo-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong>${promo.code}</strong> - ${promo.discount}% discount
+            <p style="margin:5px 0;color:#9ca3af;font-size:12px;">${promo.description}</p>
+            <p style="margin:5px 0;color:#9ca3af;font-size:12px;">Used: ${promo.usedCount}/${promo.maxUses}</p>
+          </div>
+          <button class="btn sm red" onclick="deletePromoCode(${i})">Delete</button>
+        </div>
+      </div>
+    `;
+  });
+  document.getElementById('adminPromosList').innerHTML = phtml;
+}
+
+function deletePromoCode(i){
+  if(confirm('Delete this promo code?')){
+    STATE.promoCodes.splice(i,1);
+    save();
+    renderAdmin();
+    showSuccess('Promo code deleted');
+  }
+}
+
+function updateDepositStatus(i,newStatus){
+  if(!newStatus) return;
+  const d=STATE.deposits[i];
+  const oldStatus=d.status;
+  d.status=newStatus;
+
+  if(newStatus==='approved' && oldStatus!=='approved'){
+    STATE.users[d.email].balance=(STATE.users[d.email].balance || 0)+d.amt;
+  }
+  if(newStatus==='rejected' && oldStatus==='approved'){
+    STATE.users[d.email].balance=(STATE.users[d.email].balance || 0)-d.amt;
+  }
+
+  save();
+  renderAdmin();
+}
+
+function updateWithdrawalStatus(i,newStatus){
+  if(!newStatus) return;
+  const w=STATE.withdrawals[i];
+  const oldStatus=w.status;
+  w.status=newStatus;
+
+  if(newStatus==='approved' && oldStatus!=='approved'){
+    // money already deducted on request
+  }
+  if(newStatus==='rejected' && oldStatus!=='rejected'){
+    STATE.users[w.email].balance=(STATE.users[w.email].balance || 0)+w.amt;
+  }
+
+  save();
+  renderAdmin();
+}
+
+function closeModal(modalId){
+  document.getElementById(modalId).classList.remove('show');
+}
+
+window.onload=function(){
+  updateNav();
+  if(STATE.currentUser === ADMIN_EMAIL){
+    show('admin');
+    renderAdmin();
+  }
+  setInterval(checkPayouts, 60000);
+}
+</script>
+</body>
+</html>
